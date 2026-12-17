@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Leap browser check</title>
+  <style>html, body { margin: 0; background: #0b1410; } canvas { display: none; }</style>
+</head>
+<body>
+  <canvas id="bed" width="1280" height="720"></canvas>
+  <script type="module">
+    // What only a browser can check: real key events reach the page and switch screens.
+    // Each key press is followed by one deterministic tick of the real loop, because
+    // requestAnimationFrame starves under headless virtual time. Movement and the rules
+    // are covered in Node by game/tools/flow-test.js.
+    import './../src/main.js';
+    const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+    const tap = (code) => { key('keydown', code); key('keyup', code); window.leap.tick(); };
+    const log = [];
+    const want = (label, test) => log.push(`${test() ? 'ok' : 'FAIL'} ${label}: ${window.leap.screen}`);
+    await new Promise((r) => setTimeout(r, 100));
+    want('title at start', () => window.leap.screen === 'title');
+    tap('Enter');
+    want('Enter starts a stop', () => window.leap.screen === 'play');
+    const x0 = window.leap.game.player.x;
+    key('keydown', 'ArrowRight');
+    for (let i = 0; i < 20; i += 1) window.leap.tick();
+    key('keyup', 'ArrowRight');
+    want('held arrow moves the player', () => window.leap.game.player.x > x0);
+    tap('KeyP');
+    want('P pauses', () => window.leap.screen === 'paused');
+    const t0 = window.leap.game.time;
+    for (let i = 0; i < 5; i += 1) window.leap.tick();
+    want('the clock holds while paused', () => window.leap.game.time === t0);
+    tap('KeyP');
+    want('P resumes', () => window.leap.screen === 'play');
+    tap('Escape');
+    want('Esc pauses too', () => window.leap.screen === 'paused');
+    tap('KeyR');
+    want('R retries from paused', () => window.leap.screen === 'play');
+    tap('Escape');
+    want('Esc pauses', () => window.leap.screen === 'paused');
+    tap('Escape');
+    want('Esc again goes to the almanac', () => window.leap.screen === 'almanac');
+    tap('ArrowRight');
+    want('arrow pages the almanac', () => window.leap.screen === 'almanac');
+    tap('Enter');
+    want('Enter plays the picked stop', () => window.leap.screen === 'play');
+    const pre = document.createElement('pre');
+    pre.id = 'result';
+    pre.textContent = log.join('\n');
+    document.body.appendChild(pre);
+  </script>
+</body>
+</html>

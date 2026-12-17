@@ -1,0 +1,9 @@
+{
+  "baseUrl": "http://localhost:8080/",
+  "shots": [
+    { "name": "01-cover-shade-band-and-cones", "species": "cover", "width": 1024, "height": 576 },
+    { "name": "02-crossing-priced-moves", "species": "crossing", "width": 1024, "height": 576 },
+    { "name": "03-grade-ledger", "species": "ledger", "width": 1024, "height": 576 },
+    { "name": "04-almanac", "species": "almanac", "width": 1024, "height": 576 }
+  ]
+}
